@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code-comparison:
+    name: Code comparison
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.areas.outputs.backend }}
+      frontend: ${{ steps.areas.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare against main
+        id: areas
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="origin/${{ github.base_ref }}"
+          else
+            BASE="${{ github.event.before }}"
+            git cat-file -e "$BASE^{commit}" 2>/dev/null || BASE="HEAD~1"
+          fi
+          echo "Comparing $BASE...HEAD"
+          git diff --numstat "$BASE...HEAD" > numstat.txt || git diff --numstat "$BASE" HEAD > numstat.txt
+          area_stats () {
+            awk -v p="$1" 'index($3,p)==1 {f++; a+=$1; d+=$2} END {printf "%d|%d|%d", f, a, d}' numstat.txt
+          }
+          IFS='|' read bf ba bd <<< "$(area_stats backend/)"
+          IFS='|' read ff fa fd <<< "$(area_stats frontend/)"
+          IFS='|' read tf ta td <<< "$(awk '{f++; a+=$1; d+=$2} END {printf "%d|%d|%d", f, a, d}' numstat.txt)"
+          echo "backend=$([ "$bf" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "frontend=$([ "$ff" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Code comparison against main"
+            echo
+            echo "| Area | Files changed | Lines added | Lines removed |"
+            echo "|---|---|---|---|"
+            echo "| backend/ | $bf | +$ba | -$bd |"
+            echo "| frontend/ | $ff | +$fa | -$fd |"
+            echo "| All files | $tf | +$ta | -$td |"
+            echo
+            echo "Backend checks run: $([ "$bf" -gt 0 ] && echo yes || echo 'no (no backend changes)')"
+            echo "Frontend checks run: $([ "$ff" -gt 0 ] && echo yes || echo 'no (no frontend changes)')"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  backend-checks:
+    name: Backend checks
+    needs: code-comparison
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        if: github.event_name != 'pull_request' || needs.code-comparison.outputs.backend == 'true'
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+      - name: Install dependencies
+        if: github.event_name != 'pull_request' || needs.code-comparison.outputs.backend == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+      - name: PR checks on changed code (ruff, import-linter, tests)
+        if: github.event_name == 'pull_request' && needs.code-comparison.outputs.backend == 'true'
+        run: python scripts/pr_checks.py run --base origin/${{ github.base_ref }}
+      - name: Full preflight (ruff, import-linter, full pytest)
+        if: github.event_name == 'push'
+        run: python scripts/preflight.py
+      - name: Skipped
+        if: github.event_name == 'pull_request' && needs.code-comparison.outputs.backend != 'true'
+        run: echo "No backend changes, nothing to check."
+
+  frontend-checks:
+    name: Frontend checks
+    needs: code-comparison
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: github.event_name != 'pull_request' || needs.code-comparison.outputs.frontend == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        if: github.event_name != 'pull_request' || needs.code-comparison.outputs.frontend == 'true'
+        run: npm ci
+      - name: Type check and build
+        if: github.event_name != 'pull_request' || needs.code-comparison.outputs.frontend == 'true'
+        run: npm run build
+      - name: Tests
+        if: github.event_name != 'pull_request' || needs.code-comparison.outputs.frontend == 'true'
+        run: npm test
+      - name: Skipped
+        if: github.event_name == 'pull_request' && needs.code-comparison.outputs.frontend != 'true'
+        run: echo "No frontend changes, nothing to check."
