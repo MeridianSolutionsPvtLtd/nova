@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nova – hero animation 2</title>
+<style>
+:root{
+  --bg:#0c0a22; --d1:#17133a; --d2:#211b52; --tick:#8f86d8; --star:#cfc6ff; --wave:#ffffff;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){--bg:#f4f1ff;--d1:#f3f0ff;--d2:#e3dcff;--tick:#a99bea;--star:#9078ff;--wave:#ffffff}
+}
+:root[data-theme="light"]{--bg:#f4f1ff;--d1:#f3f0ff;--d2:#e3dcff;--tick:#a99bea;--star:#9078ff;--wave:#ffffff}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--bg) 70%,#3a2d9a) 0,var(--bg) 70%);display:grid;place-items:center;overflow:hidden}
+.stage{width:min(88vmin,660px);aspect-ratio:1;cursor:crosshair;touch-action:none}
+svg{width:100%;height:100%;display:block;overflow:visible}
+.o{transform-origin:333px 333px}
+
+/* intro: ignite, shockwave, blades fire out, bezel assembles */
+.grow{transform:scale(0);animation:grow 1s var(--d,0s) cubic-bezier(.2,1.25,.3,1) forwards}
+@keyframes grow{to{transform:scale(1)}}
+.fade{opacity:0;animation:fade 1.2s var(--d,0s) ease-out forwards}
+@keyframes fade{to{opacity:1}}
+.bezel{opacity:0;animation:bez 1.8s 1.2s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes bez{from{opacity:0;transform:rotate(-70deg) scale(.9)}to{opacity:1;transform:rotate(0) scale(1)}}
+
+/* waves: expanding rings; the white one is clipped to the blades so light travels along them */
+.ring{fill:none;vector-effect:non-scaling-stroke;opacity:0;transform:scale(.05)}
+.wave{stroke:var(--wave);stroke-width:30;animation:wv 4.5s 2.8s ease-out infinite}
+.shock{stroke:#ffc77a;stroke-width:3;animation:wv 4.5s 2.8s ease-out infinite}
+.bang{stroke:#ffd9a0;stroke-width:5;animation:wv 1.8s .5s ease-out 1 both}
+@keyframes wv{0%{opacity:.95;transform:scale(.05)}100%{opacity:0;transform:scale(17)}}
+
+/* idle life */
+.halo{animation:breathe 3.6s 2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.14)}}
+.net{animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pk{opacity:0;animation:pk 3.2s var(--t) ease-in infinite}
+@keyframes pk{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.tw{animation:tw var(--s,3s) ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.blades{filter:drop-shadow(0 0 16px rgba(144,120,255,.75))}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important}
+  .grow,.fade,.bezel{opacity:1;transform:none}.ring{display:none}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" role="img" aria-label="Nova compass logo. Its points follow your cursor; click to send out a pulse.">
+<svg viewBox="0 0 666 666" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <radialGradient id="eA" gradientUnits="userSpaceOnUse" cx="333" cy="333" r="313"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".22" stop-color="#c2a6ff"/><stop offset=".6" stop-color="#9078ff"/><stop offset="1" stop-color="#6e8eff"/></radialGradient>
+  <radialGradient id="eB" gradientUnits="userSpaceOnUse" cx="333" cy="333" r="215"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".3" stop-color="#9db8ff"/><stop offset="1" stop-color="#6e8eff"/></radialGradient>
+  <radialGradient id="fl"><stop offset="0" stop-color="#ffc77a" stop-opacity=".9"/><stop offset="1" stop-color="#ffc77a" stop-opacity="0"/></radialGradient>
+  <g id="cardinals">
+    <polygon points="333,20 303,302 363,302"/><polygon points="646,333 364,303 364,363"/>
+    <polygon points="333,646 363,364 303,364"/><polygon points="20,333 302,303 302,363"/>
+  </g>
+  <g id="diagonals">
+    <polygon points="178,178 300,272 272,300"/><polygon points="488,178 366,272 394,300"/>
+    <polygon points="178,488 300,394 272,366"/><polygon points="488,488 366,394 394,366"/>
+  </g>
+  <clipPath id="cA"><use href="#cardinals"/></clipPath>
+  <clipPath id="cB"><use href="#diagonals"/></clipPath>
+</defs>
+
+<g id="stars" fill="var(--star)"></g>
+
+<g id="par">
+  <circle class="fade" style="--d:.1s" cx="333" cy="333" r="326" fill="var(--d1)"/>
+  <circle class="fade" style="--d:.3s" cx="333" cy="333" r="246" fill="var(--d2)"/>
+  <circle class="fade" style="--d:.8s" cx="333" cy="333" r="194" fill="none" stroke="#7fa0ff" stroke-width="5" stroke-opacity=".7"/>
+
+  <g class="bezel o"><g id="ticks" class="o" stroke="var(--tick)" stroke-linecap="round"></g></g>
+
+  <g class="fade" style="--d:1.8s"><g class="net o" id="net"></g></g>
+
+  <circle class="ring bang o" cx="333" cy="333" r="20"/>
+
+  <g id="gB" class="o blades"><g class="grow o" style="--d:1.15s">
+    <use href="#diagonals" fill="url(#eB)"/>
+    <g clip-path="url(#cB)"><circle class="ring wave o" cx="333" cy="333" r="20"/></g>
+  </g></g>
+  <g id="gA" class="o blades"><g class="grow o" style="--d:.8s">
+    <use href="#cardinals" fill="url(#eA)"/>
+    <g clip-path="url(#cA)"><circle class="ring wave o" cx="333" cy="333" r="20"/></g>
+  </g></g>
+
+  <circle class="ring shock o" cx="333" cy="333" r="20"/>
+  <circle id="flare" cx="333" cy="333" r="150" fill="url(#fl)" opacity=".35"/>
+  <g class="grow o" style="--d:.3s">
+    <circle class="halo o" cx="333" cy="333" r="67" fill="#c9b0e0" fill-opacity=".85"/>
+    <circle cx="333" cy="333" r="43" fill="#ffe0b3"/>
+    <circle class="halo o" cx="333" cy="333" r="19" fill="#fff5e6"/>
+  </g>
+</g>
+</svg>
+</div>
+<script>
+try {
+  const urlTheme = new URLSearchParams(location.search).get('theme');
+  if (urlTheme) document.documentElement.setAttribute('data-theme', urlTheme);
+} catch (e) {}
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+const mk=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+// starfield
+for(let i=0;i<34;i++){const c=mk('circle',{cx:rnd(-180,846),cy:rnd(-180,846),r:rnd(.8,2.2),opacity:rnd(.3,.8)},$('stars'));c.classList.add('tw');c.style.setProperty('--s',rnd(2,5)+'s');c.style.animationDelay=rnd(0,4)+'s'}
+
+// compass bezel ticks
+for(let i=0;i<90;i++){const big=i%5===0,card=i%22.5===0;
+  mk('line',{x1:333,y1:29,x2:333,y2:big?(card?4:15):22,'stroke-width':big?3:1.6,opacity:big?.9:.5,transform:`rotate(${i*4} 333 333)`},$('ticks'))}
+
+// agent network: nodes on a ring, data packets flowing into the core
+for(let i=0;i<6;i++){const a=(i*60+15)*Math.PI/180,s=Math.sin(a),c=Math.cos(a),R=222,r2=84;
+  const x=333+R*s,y=333-R*c;
+  mk('line',{x1:x,y1:y,x2:333+r2*s,y2:333-r2*c,stroke:'#9078ff','stroke-opacity':.28,'stroke-width':1.5},$('net'));
+  mk('circle',{cx:x,cy:y,r:6,fill:'#ffc77a'},$('net'));
+  const p=mk('circle',{cx:x,cy:y,r:4.5,fill:'#fff5e6',class:'pk'},$('net'));
+  p.style.setProperty('--dx',(-(R-r2)*s)+'px');p.style.setProperty('--dy',((R-r2)*c)+'px');p.style.setProperty('--t',(i*.53)+'s')}
+
+// cursor-following spring physics: points aim at the pointer, each layer lags differently
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage=$('stage'),gA=$('gA'),gB=$('gB'),ticks=$('ticks'),par=$('par'),flare=$('flare');
+const S=[{k:70,d:9},{k:24,d:5.5},{k:12,d:5}].map(o=>({...o,x:0,v:0}));
+let tgt=0,last=-1e9,px=0,py=0,sx=0,sy=0,prev=0;
+addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
+  tgt=Math.atan2(dx,-dy)*180/Math.PI;px=Math.max(-1,Math.min(1,dx/(innerWidth/2)));py=Math.max(-1,Math.min(1,dy/(innerHeight/2)));last=performance.now()});
+function burst(){
+  stage.querySelectorAll('.wave,.shock').forEach(e=>{e.style.animation='none';void e.getBoundingClientRect();e.style.animation='wv 1.8s cubic-bezier(.2,.7,.3,1) 1'});
+  S[0].v+=(Math.random()<.5?-1:1)*520;S[1].v+=(Math.random()<.5?-1:1)*320}
+stage.addEventListener('pointerdown',burst);
+function tick(t){const dt=Math.min(.033,(t-prev)/1000);prev=t;
+  if(t>1900){const idle=t-last>2500,target=idle?50*Math.sin(t/2600)+24*Math.sin(t/950):tgt;
+    if(idle){px*=.97;py*=.97}
+    S.forEach(s=>{const d=(((target-s.x)%360)+540)%360-180;s.v+=(s.k*d-s.d*s.v)*dt;s.x+=s.v*dt});
+    gA.style.transform=`rotate(${S[0].x}deg)`;gB.style.transform=`rotate(${S[1].x}deg)`;
+    ticks.style.transform=`rotate(${-S[2].x*.4}deg)`;
+    sx+=(px*16-sx)*.06;sy+=(py*16-sy)*.06;par.style.transform=`translate(${sx}px,${sy}px)`;
+    flare.setAttribute('opacity',(.3+Math.min(.7,Math.abs(S[0].v)/240)).toFixed(2))}
+  requestAnimationFrame(tick)}
+if(!reduce)requestAnimationFrame(tick);
+</script>
+</body>
+</html>

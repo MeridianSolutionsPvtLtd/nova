@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meridian Nova — Host Website Integration Demo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 48px 24px;
+      line-height: 1.6;
+    }
+    .demo-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .demo-header {
+      border-bottom: 1px solid #334155;
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+    .demo-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #c4b5fd;
+      background: rgba(109, 40, 217, 0.2);
+      border: 1px solid #6d28d9;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      margin-bottom: 12px;
+    }
+    .demo-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    .demo-subtitle {
+      font-size: 15px;
+      color: #94a3b8;
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+    .demo-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .demo-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 8px;
+    }
+    .demo-card p {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .demo-instructions {
+      margin-top: 32px;
+      background: #1e1b4b;
+      border: 1px solid #4338ca;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .demo-instructions h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #e0e7ff;
+      margin-bottom: 8px;
+    }
+    .demo-instructions p {
+      font-size: 13px;
+      color: #c7d2fe;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-container">
+    <div class="demo-header">
+      <span class="demo-badge">Host Website Simulation</span>
+      <h1 class="demo-title">Acme Enterprise Portal</h1>
+      <p class="demo-subtitle">
+        Testing standalone Meridian Nova live widget embedding with zero URL token transport and Shadow DOM styling.
+      </p>
+    </div>
+
+    <div class="demo-grid">
+      <div class="demo-card">
+        <h3>Shadow DOM Isolation</h3>
+        <p>The chat drawer and floating launcher are mounted in an isolated Shadow DOM container to prevent host CSS contamination.</p>
+      </div>
+      <div class="demo-card">
+        <h3>Header-Based Authentication</h3>
+        <p>Public profile and visitor session creation use <code>X-Publication-Token</code> headers. Zero tokens in browser history or URLs.</p>
+      </div>
+      <div class="demo-card">
+        <h3>Meridian Violet Branding</h3>
+        <p>Styled with the enterprise Meridian Violet (<code>#6D28D9</code>) palette, authentic brand mark, and desktop panel layout.</p>
+      </div>
+    </div>
+
+    <div class="demo-instructions">
+      <h3>Interactive Verification</h3>
+      <p>Look at the bottom-right corner of this page to find the Meridian Nova floating launcher. Click it to open the desktop chat panel.</p>
+    </div>
+  </div>
+
+  <!-- Meridian Nova Standalone Live Widget Loader -->
+  <script
+    src="/widget.js"
+    data-agent-token="pub_live_demo_test_token"
+    data-api-base="http://localhost:5173"
+    data-title="Nova Support Assistant"
+    data-greeting="Hello! I am your Meridian Nova enterprise AI assistant. Ask me anything about our platform."
+    data-placeholder="Ask a question or type a command…"
+    data-color="#6D28D9"
+    data-theme="light"
+    data-position="bottom-right"
+    data-powered-by="true"
+  ></script>
+</body>
+</html>

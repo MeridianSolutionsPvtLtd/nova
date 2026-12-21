@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs before every `git push`. Install once with: python scripts/preflight.py --install
+# Pick the project's virtual environment if there is one.
+for py in .venv/Scripts/python.exe .venv/bin/python venv/Scripts/python.exe venv/bin/python; do
+  if [ -x "$py" ]; then PY="$py"; break; fi
+done
+if [ -z "$PY" ]; then
+  PY=$(command -v python3 || command -v python || command -v py)
+fi
+if [ -z "$PY" ]; then
+  echo "pre-push: no Python found. Run setup-venv.ps1 first." >&2
+  exit 1
+fi
+echo "pre-push: running preflight (same checks as CI). Skip once with: git push --no-verify"
+exec "$PY" scripts/preflight.py

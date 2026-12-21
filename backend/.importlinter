@@ -1,0 +1,71 @@
+# Dependency rules for the nova package.  Run:  lint-imports
+# Arrows in docs: api -> agents -> orchestration -> tools -> storage/secrets.
+# Lower layers must never import higher ones.
+
+[importlinter]
+root_package = nova
+include_external_packages = False
+
+[importlinter:contract:http-layer-on-top]
+name = Only the HTTP layer imports nova.api
+type = forbidden
+source_modules =
+    nova.agents
+    nova.agent_hub
+    nova.auth
+    nova.files
+    nova.integrations
+    nova.llm
+    nova.memory
+    nova.observability
+    nova.orchestration
+    nova.prebuilt_agents
+    nova.secrets
+    nova.security
+    nova.storage
+    nova.tools
+forbidden_modules =
+    nova.api
+
+[importlinter:contract:orchestration-below-agents]
+name = Orchestration does not import agents, hub or prebuilt agents
+type = forbidden
+source_modules =
+    nova.orchestration
+forbidden_modules =
+    nova.agents
+    nova.agent_hub
+    nova.prebuilt_agents
+
+[importlinter:contract:tools-below-orchestration]
+name = Tools do not import orchestration or agents
+type = forbidden
+source_modules =
+    nova.tools
+forbidden_modules =
+    nova.orchestration
+    nova.agents
+    nova.agent_hub
+    nova.prebuilt_agents
+
+[importlinter:contract:foundation]
+name = Settings, paths and logging import nothing else from nova
+type = forbidden
+source_modules =
+    nova.settings
+    nova.paths
+    nova.observability
+forbidden_modules =
+    nova.agents
+    nova.agent_hub
+    nova.auth
+    nova.files
+    nova.integrations
+    nova.llm
+    nova.memory
+    nova.orchestration
+    nova.prebuilt_agents
+    nova.secrets
+    nova.security
+    nova.storage
+    nova.tools
