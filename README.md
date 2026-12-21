@@ -49,3 +49,7 @@ The backend also has `python scripts/pr_checks.py run --base origin/main`, which
 
 - Never commit `.env` files or real keys. Only the `.env.example` files belong in the repository.
 - Some documentation and defaults still point at the original hosted deployment. Replace them with your own domains and settings.
+
+## License
+
+Copyright (c) 2026 Meridian Solutions Pvt Ltd. All rights reserved. The source is available for viewing only; see [`LICENSE`](LICENSE).

@@ -1,6 +1,6 @@
 # Nova
 
-Nova is an open-source agent platform with a FastAPI backend, governed native and external MCP tools, blueprint-based custom agents, local Ollama inference, file extraction, approvals, and a web frontend.
+Nova is an agent platform with a FastAPI backend, governed native and external MCP tools, blueprint-based custom agents, local Ollama inference, file extraction, approvals, and a web frontend.
 
 This repository contains the backend. The companion frontend is maintained at:
 
