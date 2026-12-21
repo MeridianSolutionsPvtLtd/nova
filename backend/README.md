@@ -593,3 +593,4 @@ The frontend should persist the `thread_id` for the active conversation, preserv
 - Add health checks for MongoDB, Ollama, and required MCP servers.
 - Use a separate frontend build environment with the production API URL.
 - Review capability lifecycle and tool approvals before activating external tools.
+
