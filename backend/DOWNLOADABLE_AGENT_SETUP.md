@@ -56,7 +56,7 @@ This protects your code better than ZIP because the customer does not receive th
 Install dependencies:
 
 ```powershell
-cd c:\Users\VinaySaraswat\Downloads\agent\updated\Agent-Arena-Updated-Backend
+cd backend
 pip install -r requirements.txt
 pip install pyinstaller
 ```
@@ -65,7 +65,7 @@ Install desktop build tools:
 
 ```powershell
 # Node dependencies for React + Tauri CLI
-cd c:\Users\VinaySaraswat\Downloads\agent\updated\Agent-Arena-Updated-Frontend
+cd frontend
 npm install
 
 # Rust/Cargo for Tauri
@@ -112,7 +112,7 @@ uvicorn main:app --reload
 Run frontend as usual:
 
 ```powershell
-cd c:\Users\VinaySaraswat\Downloads\agent\updated\Agent-Arena-Updated-Frontend
+cd frontend
 npm install
 npm run dev
 ```
@@ -144,7 +144,7 @@ The `.exe` supports file-based agents like audit/report agents.
 In the terminal app:
 
 ```text
-[You]: attach C:\Users\Me\Downloads\audit.xlsx
+[You]: attach C:\path\to\audit.xlsx
 [You]: analyze the attached file and create an audit report
 ```
 
@@ -177,7 +177,7 @@ New Tauri desktop wrapper around the existing React frontend.
 
 Purpose:
 
-- Builds your existing `Agent-Arena-Updated-Frontend` as a Windows desktop `.exe`.
+- Builds your existing `frontend` as a Windows desktop `.exe`.
 - Reuses the same React chat interface instead of a separate Tkinter/CMD UI.
 - Opens directly into the downloaded agent flow after login.
 - Uses env vars embedded at build time:
@@ -194,12 +194,12 @@ Why added:
 Files added:
 
 ```text
-Agent-Arena-Updated-Frontend/src-tauri/Cargo.toml
-Agent-Arena-Updated-Frontend/src-tauri/tauri.conf.json
-Agent-Arena-Updated-Frontend/src-tauri/build.rs
-Agent-Arena-Updated-Frontend/src-tauri/src/main.rs
-Agent-Arena-Updated-Frontend/src-tauri/src/lib.rs
-Agent-Arena-Updated-Frontend/src-tauri/capabilities/default.json
+frontend/src-tauri/Cargo.toml
+frontend/src-tauri/tauri.conf.json
+frontend/src-tauri/build.rs
+frontend/src-tauri/src/main.rs
+frontend/src-tauri/src/lib.rs
+frontend/src-tauri/capabilities/default.json
 ```
 
 ### `src/utils/desktopAgent.js`
@@ -272,7 +272,7 @@ Important functions:
 
 What changed:
 
-- `.exe` export now builds the Tauri desktop frontend from `Agent-Arena-Updated-Frontend/src-tauri`.
+- `.exe` export now builds the Tauri desktop frontend from `frontend/src-tauri`.
 - It sets `VITE_DESKTOP_AGENT_ID`, `VITE_DESKTOP_AGENT_NAME`, and `VITE_API_BASE` during the build.
 - The `.exe` now shows your React chat interface.
 - The `.exe` is still a thin backend client; it does not ship backend `core/`.
@@ -304,7 +304,7 @@ Purpose now:
 For customer download, use Tauri:
 
 ```text
-Agent-Arena-Updated-Frontend/src-tauri
+frontend/src-tauri
 ```
 
 ### `src/services/api.js`
@@ -409,14 +409,14 @@ This endpoint is token-based so the browser can do a native file download.
 1. Start backend:
 
 ```powershell
-cd c:\Users\VinaySaraswat\Downloads\agent\updated\Agent-Arena-Updated-Backend
+cd backend
 uvicorn main:app --reload
 ```
 
 2. Start frontend:
 
 ```powershell
-cd c:\Users\VinaySaraswat\Downloads\agent\updated\Agent-Arena-Updated-Frontend
+cd frontend
 npm run dev
 ```
 
@@ -521,7 +521,7 @@ cargo --version
 Also ensure frontend dependencies are installed:
 
 ```powershell
-cd c:\Users\VinaySaraswat\Downloads\agent\updated\Agent-Arena-Updated-Frontend
+cd frontend
 npm install
 ```
 

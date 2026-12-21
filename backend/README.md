@@ -2,11 +2,7 @@
 
 Nova is an agent platform with a FastAPI backend, governed native and external MCP tools, blueprint-based custom agents, local Ollama inference, file extraction, approvals, and a web frontend.
 
-This repository contains the backend. The companion frontend is maintained at:
-
-```text
-C:\Users\RajaduraiRajendran\Arena-Frontend
-```
+This folder contains the backend. The companion frontend is in the `../frontend/` folder.
 
 ## Repository layout
 
@@ -78,7 +74,7 @@ Copy-Item .env.example .env
 Start the backend from PowerShell:
 
 ```powershell
-Set-Location C:\Users\RajaduraiRajendran\Agent-Integration
+Set-Location backend
 .\.venv\Scripts\Activate.ps1
 python run.py
 ```
@@ -109,7 +105,7 @@ Interactive documentation is also available at `http://127.0.0.1:5000/redoc`.
 Open a second terminal:
 
 ```powershell
-Set-Location C:\Users\RajaduraiRajendran\Arena-Frontend
+Set-Location frontend
 npm install
 ```
 
@@ -135,7 +131,7 @@ Use two PowerShell terminals.
 Terminal 1 — backend:
 
 ```powershell
-Set-Location C:\Users\RajaduraiRajendran\Agent-Integration
+Set-Location backend
 .\.venv\Scripts\Activate.ps1
 python run.py
 ```
@@ -143,7 +139,7 @@ python run.py
 Terminal 2 — frontend:
 
 ```powershell
-Set-Location C:\Users\RajaduraiRajendran\Arena-Frontend
+Set-Location frontend
 npm run dev
 ```
 
@@ -368,7 +364,7 @@ Check the first failing pipeline event and its trace ID rather than treating the
 | Local runner | `run.py` | Starts the backend for local development. |
 | Configuration | `nova/settings.py`, `.env` | Loads model, database, authentication, MCP, and runtime settings. |
 | Middleware | `middleware/` | Authentication, request logging, error translation, and request context. |
-| Frontend | `C:\Users\RajaduraiRajendran\Arena-Frontend` | User interface for authentication, agents, files, approvals, and results. |
+| Frontend | `frontend/` | User interface for authentication, agents, files, approvals, and results. |
 
 ### Runtime orchestration
 
